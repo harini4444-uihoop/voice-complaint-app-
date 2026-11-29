@@ -1,552 +1,155 @@
 <!DOCTYPE html>
 <html lang="kn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Voice Civic Rakshak - Raichur</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ಧ್ವನಿ ದೂರು – Voice AI</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#FDF4FF;padding:16px}
-.top{background:#FCE7F3;padding:18px;border-radius:18px;text-align:center;border:2px solid #FBCFE8}
-.top h1{font-size:24px;color:#9D174D}
-.top p{font-size:13px;margin-top:4px;color:#BE185D}
-.card{background:#fff;border:2px solid #FBCFE8;border-radius:18px;padding:16px;margin-top:14px}
-.card h2{font-size:18px;color:#701A75}
-.card p{font-size:13px;color:#A21CAF;line-height:1.5}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.opt{border:2px solid #E9D5FF;background:#FAF5FF;border-radius:14px;padding:14px 6px;text-align:center;cursor:pointer;font-size:13px;font-weight:bold;color:#6B21A8}
-.opt.active{background:#D8B4FE;color:#3B0764;border-color:#A855F7;transform:scale(1.04)}
-textarea{width:100%;height:80px;border:2px solid #E9D5FF;border-radius:12px;padding:10px;margin-top:10px;font-size:14px;background:#FFFBEB}
-.btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
-.mic{background:#FEF3C7;color:#92400E;border:2px solid #FDE68A}
-.mic.on{background:#FECACA;color:#7F1D1D;border-color:#FCA5A5}
-.listen{background:#E0E7FF;color:#3730A3;border:2px solid #C7D2FE}
-.submit{background:#D1FAE5;color:#065F46;border:2px solid #A7F3D0}
-.cancel{background:#FEE2E2;color:#991B1B;border:2px solid #FCA5A5}
-.result{background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:16px;margin-top:14px;display:none}
-.result h3{color:#065F46}
-.badge{display:inline-block;background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold;margin-top:6px}
-.item{background:#FDF4FF;border:1px solid #FBCFE8;border-radius:10px;padding:10px;margin-top:8px;font-size:13px;line-height:1.5}
-.small{font-size:12px;color:#C084FC;margin-top:14px;text-align:center}
-.status{padding:8px 10px;border-radius:10px;margin-top:10px;font-size:12px;text-align:center;line-height:1.4}
-.ok{background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7}
-.warn{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}
-.info{background:#E0E7FF;color:#3730A3;border:1px solid #C7D2FE}
-#confirmBox{display:none;background:#FFF7ED;border:2px solid #FDBA74;border-radius:14px;padding:12px;margin-top:10px;text-align:center;font-size:14px;color:#9A3412}
-#heard{display:none;background:#F5F3FF;border:1px dashed #A78BFA;border-radius:10px;padding:8px;margin-top:10px;font-size:12px;color:#5B21B6}
+:root{--bg:#f6f7fb;--card:#fff;--tx:#14213d;--mut:#667085;--ac:#e8590c;--ac2:#fff3e8;--ln:#e4e7ec;--ok:#2b8a3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1420;--card:#1a2233;--tx:#eef1f7;--mut:#9aa4b8;--ac:#ff8a4c;--ac2:#33261c;--ln:#2a3550;--ok:#69db7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1420;--card:#1a2233;--tx:#eef1f7;--mut:#9aa4b8;--ac:#ff8a4c;--ac2:#33261c;--ln:#2a3550;--ok:#69db7c;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans Kannada",system-ui,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.tab{background:var(--card);border:2px solid var(--ln);border-radius:14px;padding:10px 4px;text-align:center;font-size:14px;transition:.2s}
+.tab span{display:block;font-size:26px}
+.tab.on{border-color:var(--ac);background:var(--ac2);transform:scale(1.05);font-weight:700}
+.mic-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:8px 0 18px}
+#mic{width:150px;height:150px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:60px;cursor:pointer;box-shadow:0 8px 24px rgba(232,89,12,.35)}
+#mic.live{animation:p 1.4s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(232,89,12,.6)}100%{box-shadow:0 0 0 34px rgba(232,89,12,0)}}
+#st{font-size:16px;font-weight:600;text-align:center;min-height:24px}
+#heard{min-height:44px;width:100%;background:var(--card);border:1px dashed var(--ln);border-radius:12px;padding:10px;font-size:15px;color:var(--mut);text-align:center}
+.row{display:flex;gap:8px;margin-bottom:16px}
+.row input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--tx);font-size:15px;font-family:inherit}
+.row button{padding:0 16px;border-radius:12px;border:0;background:var(--ac);color:#fff;font-size:15px;font-family:inherit}
+h2{font-size:16px;margin:8px 0}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.c b{color:var(--ac)}
+.c small{display:block;color:var(--mut);margin-top:2px}
+.empty{color:var(--mut);font-size:14px}
 </style>
 </head>
 <body>
-
-<div class="top">
-<h1>🎙️ Voice Civic Rakshak</h1>
-<p>ರಾಯಚೂರು | ಮೊದಲ ಪದ ಹೇಳಿದರೆ ಸಾಕು - ಸಮಸ್ಯೆ ತಾನಾಗಿಯೇ ಆಯ್ಕೆ + ಸಲ್ಲಿಕೆ</p>
+<main>
+<h1>🎙️ ಧ್ವನಿ ದೂರು</h1>
+<p class="sub">ಕನ್ನಡದಲ್ಲಿ ಮಾತನಾಡಿ – ದೂರು ತಾನೇ ದಾಖಲಾಗುತ್ತದೆ</p>
+<div class="tabs" id="tabs"></div>
+<div class="mic-wrap">
+<button id="mic" aria-label="ಮಾತನಾಡಿ">🎤</button>
+<div id="st">ಮಾತನಾಡಲು ಒತ್ತಿ</div>
+<div id="heard">ನೀವು ಹೇಳಿದ್ದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ</div>
 </div>
-
-<div class="card">
-<h2>1. ಸಮಸ್ಯೆ ಏನು?</h2>
-<p>"ನೀರು", "ಕಸ", "ರಸ್ತೆ", "ಲೈಟ್", "ಚರಂಡಿ" ಎಂದು ಹೇಳಿ</p>
-<div class="grid">
-<div class="opt" id="opt-road" onclick="manualSelect('ರಸ್ತೆ ಹಳ್ಳ')">🕳️<br>ರಸ್ತೆ ಹಳ್ಳ<br>Road</div>
-<div class="opt" id="opt-garbage" onclick="manualSelect('ಕಸ')">🗑️<br>ಕಸ<br>Garbage</div>
-<div class="opt" id="opt-light" onclick="manualSelect('ಬೀದಿ ದೀಪ')">💡<br>ಬೀದಿ ದೀಪ<br>Light</div>
-<div class="opt" id="opt-water" onclick="manualSelect('ನೀರು')">💧<br>ನೀರು<br>Water</div>
-<div class="opt" id="opt-drain" onclick="manualSelect('ಚರಂಡಿ')">🚽<br>ಚರಂಡಿ<br>Drainage</div>
-<div class="opt" id="opt-other" onclick="manualSelect('ಬೇರೆ ಸಮಸ್ಯೆ')">✍️<br>ಬೇರೆ ಸಮಸ್ಯೆ<br>Other</div>
-</div>
-
-<textarea id="text" placeholder="ಉದಾ: ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಕಸ ತೆಗೆದಿಲ್ಲ..." oninput="onTyped()"></textarea>
-
-<div id="modeStatus" class="status info"></div>
-<div id="voiceStatus" class="status info" style="display:none"></div>
-<div id="listenStatus" class="status info" style="display:none"></div>
-<div id="heard"></div>
-
-<button class="btn mic" id="micBtn" onclick="micPressed()">🎤 ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ</button>
-
-<div id="confirmBox">
-<div id="confirmText"></div>
-<button class="btn cancel" onclick="cancelPending(true)">✋ ರದ್ದು ಮಾಡಿ (ತಪ್ಪಾಗಿದ್ದರೆ)</button>
-</div>
-
-<button class="btn listen" onclick="testVoice()">🔊 ಧ್ವನಿ ಪರೀಕ್ಷೆ (Test voice)</button>
-<button class="btn listen" onclick="speakText()">🔊 ಬರೆದದ್ದನ್ನು ಕೇಳಿ</button>
-<button class="btn submit" onclick="submitComplaint()">✅ ದೂರು ಸಲ್ಲಿಸಿ</button>
-</div>
-
-<div class="result" id="result">
-<h3>✅ ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ!</h3>
-<p id="rText" style="margin-top:8px"></p>
-<span class="badge" id="rId"></span>
-<p style="font-size:13px;margin-top:8px;color:#065F46">ಪುರಸಭೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. 2 ದಿನದಲ್ಲಿ ಸರಿಪಡಿಸಲಾಗುವುದು.</p>
-<button class="btn listen" onclick="speakResult()">🔊 ಮತ್ತೆ ಕೇಳಿ</button>
-</div>
-
-<div class="card">
-<h2>📋 ನನ್ನ ದೂರುಗಳು</h2>
-<div id="list"><p style="color:#888">ಇನ್ನೂ ದೂರು ಇಲ್ಲ.</p></div>
-</div>
-<p class="small">Version 4 | Auto select + Auto submit + Kannada voice</p>
-
+<div class="row"><input id="txt" placeholder="ಮೈಕ್ ಇಲ್ಲದಿದ್ದರೆ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ"><button id="go">ಕಳಿಸಿ</button></div>
+<h2>ನಿಮ್ಮ ದೂರುಗಳು</h2>
+<div id="list"></div>
+</main>
 <script>
-/* =========================================================
-   OPTIONAL: Azure Kannada AI (better accuracy)
-   Leave AZURE_KEY empty = works in normal Chrome mode.
-   ========================================================= */
-const AZURE_KEY    = "";
-const AZURE_REGION = "centralindia";
-const AZURE_VOICE  = "kn-IN-SapnaNeural";
-const USE_AZURE = AZURE_KEY.trim().length > 10;
-
-let selectedKn = null;
-let complaints = [];
-try { complaints = JSON.parse(localStorage.getItem('civic') || '[]'); } catch(e) {}
-render();
-
-(function showMode(){
-  const el = document.getElementById('modeStatus');
-  if (USE_AZURE) { el.className='status ok'; el.textContent='✅ Azure ಕನ್ನಡ AI ಮೋಡ್'; }
-  else { el.className='status info'; el.textContent='Chrome ಮೋಡ್ - ಮೊದಲು "ಧ್ವನಿ ಪರೀಕ್ಷೆ" ಒತ್ತಿ ಧ್ವನಿ ಬರುತ್ತದೆಯೇ ನೋಡಿ'; }
-  if (window.isSecureContext === false) {
-    el.className='status warn';
-    el.textContent='⚠️ ಮೈಕ್ ಕೆಲಸ ಮಾಡಲು ಪುಟವನ್ನು https:// ನಲ್ಲಿ ತೆರೆಯಿರಿ (Netlify / GitHub Pages)';
-  }
-})();
-
-/* =========================================================
-   PART 1: SPEAKING KANNADA
-   Order: Azure -> installed Kannada voice -> Google online
-          Kannada voice -> browser kn-IN
-   ========================================================= */
-let voices = [], currentAudio = null, speakToken = 0;
-
-function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
-if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
-
-function getKannadaVoice(){
-  const kn = voices.filter(v => (v.lang && v.lang.replace('_','-').toLowerCase().startsWith('kn')) || /kannada|ಕನ್ನಡ/i.test(v.name || ''));
-  if (!kn.length) return null;
-  const score = v => { const n=(v.name||'').toLowerCase(); let s=0;
-    if (/natural|neural|online/.test(n)) s+=3; if (/google/.test(n)) s+=2; if (/sapna|gagan/.test(n)) s+=2; if (!v.localService) s+=1; return s; };
-  kn.sort((a,b)=>score(b)-score(a));
-  return kn[0];
-}
-
-function setVoiceInfo(msg, level){
-  const el = document.getElementById('voiceStatus');
-  el.style.display = 'block';
-  el.className = 'status ' + (level || 'info');
-  el.textContent = msg;
-}
-
-function splitText(text){
-  const parts = text.replace(/\s+/g,' ').trim().split(/(?<=[.!?।])\s+/);
-  const out = [];
-  parts.forEach(p => {
-    while (p.length > 150) { let cut = p.lastIndexOf(' ',150); if (cut<40) cut=150; out.push(p.slice(0,cut)); p=p.slice(cut).trim(); }
-    if (p) out.push(p);
-  });
-  return out;
-}
-
-function stopSpeaking(){
-  speakToken++;
-  if (window.speechSynthesis) speechSynthesis.cancel();
-  if (currentAudio) { try { currentAudio.pause(); } catch(e){} currentAudio = null; }
-}
-
-function xmlEsc(s){ return s.replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
-
-function playUrl(url, token){
-  return new Promise((resolve, reject) => {
-    if (token !== speakToken) { resolve(); return; }
-    let settled = false;
-    const tm = setTimeout(() => done(reject, new Error('timeout')), 15000);
-    function done(fn, arg){ if (settled) return; settled = true; clearTimeout(tm); fn(arg); }
-    const a = new Audio(url);
-    currentAudio = a;
-    a.onended = () => done(resolve);
-    a.onerror = () => done(reject, new Error('audio error'));
-    a.play().catch(e => done(reject, e));
-  });
-}
-
-async function speakAzure(chunks, token){
-  for (const c of chunks) {
-    if (token !== speakToken) return;
-    const ssml = "<speak version='1.0' xml:lang='kn-IN'><voice xml:lang='kn-IN' name='" + AZURE_VOICE +
-                 "'><prosody rate='-5%'>" + xmlEsc(c) + "</prosody></voice></speak>";
-    const r = await fetch('https://' + AZURE_REGION + '.tts.speech.microsoft.com/cognitiveservices/v1', {
-      method: 'POST',
-      headers: { 'Ocp-Apim-Subscription-Key': AZURE_KEY, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3' },
-      body: ssml
-    });
-    if (!r.ok) throw new Error('Azure TTS ' + r.status);
-    const blob = await r.blob();
-    await playUrl(URL.createObjectURL(blob), token);
-  }
-}
-
-async function speakGoogle(chunks, token){
-  for (let i = 0; i < chunks.length; i++) {
-    if (token !== speakToken) return;
-    const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=kn&q=' + encodeURIComponent(chunks[i]);
-    try { await playUrl(url, token); }
-    catch (e) { if (i === 0) throw e; return; }
-  }
-}
-
-function speakDevice(chunks, voice, token){
-  return new Promise(resolve => {
-    let i = 0;
-    const next = () => {
-      if (token !== speakToken || i >= chunks.length) { resolve(); return; }
-      const text = chunks[i++];
-      const u = new SpeechSynthesisUtterance(text);
-      if (voice) u.voice = voice;
-      u.lang = (voice && voice.lang) || 'kn-IN';
-      u.rate = 0.85;
-      let finished = false;
-      const fin = () => { if (finished) return; finished = true; clearTimeout(safety); next(); };
-      const safety = setTimeout(fin, 3000 + text.length * 200);
-      u.onend = fin; u.onerror = fin;
-      speechSynthesis.speak(u);
-    };
-    next();
-  });
-}
-
-async function speakKannada(text){
-  stopSpeaking();
-  const token = speakToken;
-  const chunks = splitText(text);
-  if (!chunks.length) return;
-
-  if (USE_AZURE) {
-    try { await speakAzure(chunks, token); setVoiceInfo('🔊 Azure ಕನ್ನಡ ಧ್ವನಿ', 'ok'); return; }
-    catch (e) { setVoiceInfo('⚠️ Azure ದೋಷ: ' + e.message + ' - ಬೇರೆ ಧ್ವನಿ ಬಳಸಲಾಗುತ್ತಿದೆ', 'warn'); }
-  }
-
-  const v = getKannadaVoice();
-  if (v) { setVoiceInfo('🔊 ಫೋನ್ ಕನ್ನಡ ಧ್ವನಿ: ' + v.name, 'ok'); await speakDevice(chunks, v, token); return; }
-
-  try { await speakGoogle(chunks, token); setVoiceInfo('🔊 ಆನ್‌ಲೈನ್ ಕನ್ನಡ ಧ್ವನಿ (Google)', 'ok'); return; }
-  catch (e) {
-    setVoiceInfo('⚠️ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ Settings > Text-to-speech > Google > Install voice data > Kannada', 'warn');
-  }
-  if (window.speechSynthesis) await speakDevice(chunks, null, token);
-}
-
-function testVoice(){ speakKannada("ನಮಸ್ಕಾರ. ನಾನು ನಿಮ್ಮ ಪುರಸಭೆ ಸಹಾಯಕ. ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ."); }
-
-/* =========================================================
-   PART 2: UNDERSTANDING - choose the problem automatically
-   First word gets extra weight. Kannada, Roman and English.
-   ========================================================= */
-const CATS = [
-  { kn:'ರಸ್ತೆ ಹಳ್ಳ', w:1,
-    kw:['ರಸ್ತೆ','ಹಳ್ಳ','ಗುಂಡಿ','ರೋಡ್','ರೋಡು','ರಸ್ತಾ','ಡಾಂಬರ್','ಸಡಕ್'],
-    rom:['raste','rasta','road','roads','halla','hallada','gundi','pothole','hole','damber'] },
-  { kn:'ಕಸ', w:1,
-    kw:['ಕಸ','ಕೊಳಕು','ಗಬ್ಬು','ಕಚರಾ','ತ್ಯಾಜ್ಯ'],
-    rom:['kasa','kasada','garbage','trash','rubbish','waste','dustbin','kachra','gabbu'] },
-  { kn:'ಬೀದಿ ದೀಪ', w:1,
-    kw:['ಲೈಟ್','ಲೈಟು','ದೀಪ','ಬಲ್ಬ್','ಬಲ್ಬು','ಕಂಬ','ಕತ್ತಲ','ಟ್ಯೂಬ್'],
-    rom:['light','lights','bulb','deepa','dipa','deepada','kamba','lamp','dark','kattale'] },
-  { kn:'ನೀರು', w:1,
-    kw:['ನೀರು','ನೀರಿನ','ನೀರ','ನಲ್ಲಿ','ನಳ','ಕುಡಿಯುವ','ಟ್ಯಾಪ್','ಪೈಪ್','ಟ್ಯಾಂಕ್','ವಾಟರ್'],
-    rom:['neeru','neer','neerina','niru','water','nalli','nala','tap','pipe','tank','supply'] },
-  { kn:'ಚರಂಡಿ', w:1.6,
-    kw:['ಚರಂಡಿ','ಮೋರಿ','ಗಟಾರ','ಕೊಳಚೆ','ಒಳಚರಂಡಿ','ಡ್ರೈನೇಜ್','ಡ್ರೈನ್','ಸೆಪ್ಟಿಕ್'],
-    rom:['charandi','charande','drainage','drain','mori','gatara','gutter','sewage','sewer','kolache'] }
+var CATS=[
+{k:"road",n:"ರಸ್ತೆ",i:"🛣️",w:["ರಸ್ತೆ","ರೋಡ್","ಗುಂಡಿ","ಹಳ್ಳ","ಟಾರು","ಸೇತುವೆ","ಟ್ರಾಫಿಕ್","ಫುಟ್‌ಪಾತ್"]},
+{k:"garbage",n:"ಕಸ",i:"🗑️",w:["ಕಸ","ತ್ಯಾಜ್ಯ","ಗಾರ್ಬೇಜ್","ಕಸದ","ಹೊಲಸು","ತೊಟ್ಟಿ","ದುರ್ವಾಸನೆ"]},
+{k:"light",n:"ಬೀದಿ ದೀಪ",i:"💡",w:["ದೀಪ","ಲೈಟ್","ಬೆಳಕು","ಬಲ್ಬ್","ಕರೆಂಟ್","ವಿದ್ಯುತ್","ಕಂಬ","ಕತ್ತಲು"]},
+{k:"water",n:"ನೀರು",i:"🚰",w:["ನೀರು","ನೀರಿನ","ಕುಡಿಯುವ","ನಲ್ಲಿ","ಪೈಪ್","ವಾಟರ್","ಟ್ಯಾಪ್","ಟ್ಯಾಂಕ್"]},
+{k:"drain",n:"ಚರಂಡಿ",i:"🕳️",w:["ಚರಂಡಿ","ಒಳಚರಂಡಿ","ಡ್ರೈನೇಜ್","ಮ್ಯಾನ್‌ಹೋಲ್","ಮ್ಯಾನ್ಹೋಲ್","ಕೊಳಚೆ","ಗಟಾರ","ಮೋರಿ","ಡ್ರೈನ್"]},
+{k:"other",n:"ಇತರೆ",i:"📋",w:[]}
 ];
+var $=function(id){return document.getElementById(id)};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var rec=null,running=false,auto=false,busy=false;
+var store=[];
+try{store=JSON.parse(localStorage.getItem("complaints")||"[]")}catch(e){store=[]}
+function save(){try{localStorage.setItem("complaints",JSON.stringify(store))}catch(e){}}
 
-function normalize(s){
-  return String(s).toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'').replace(/[.,!?;:।"'()\-]/g,' ').replace(/\s+/g,' ').trim();
+function drawTabs(sel){
+$("tabs").innerHTML=CATS.map(function(c){return '<div class="tab'+(c.k===sel?' on':'')+'"><span>'+c.i+'</span>'+c.n+'</div>'}).join("");
+}
+function drawList(){
+if(!store.length){$("list").innerHTML='<div class="empty">ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ</div>';return}
+$("list").innerHTML=store.slice().reverse().map(function(r){
+var c=CATS.filter(function(x){return x.k===r.cat})[0];
+return '<div class="c"><b>#'+r.id+'</b> · '+c.i+' '+c.n+'<br>'+esc(r.text)+'<small>'+r.time+' · ಸ್ಥಿತಿ: ದಾಖಲಾಗಿದೆ ✅</small></div>'}).join("");
+}
+function esc(s){return s.replace(/[&<>]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[m]})}
+
+function classify(t){
+var best="other",top=0;
+CATS.forEach(function(c){
+var s=0;c.w.forEach(function(w){if(t.indexOf(w)>-1)s+=w.length});
+if(s>top){top=s;best=c.k}
+});
+return best;
 }
 
-function lev(a,b){
-  const m=a.length,n=b.length, d=Array.from({length:m+1},(_,i)=>[i]);
-  for(let j=1;j<=n;j++) d[0][j]=j;
-  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++)
-    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-  return d[m][n];
+function speak(msg){
+return new Promise(function(res){
+if(!window.speechSynthesis){res();return}
+try{
+speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(msg);u.lang="kn-IN";u.rate=0.95;
+var v=speechSynthesis.getVoices().filter(function(x){return x.lang&&x.lang.toLowerCase().indexOf("kn")===0})[0];
+if(v)u.voice=v;
+var done=false;function fin(){if(!done){done=true;res()}}
+u.onend=fin;u.onerror=fin;setTimeout(fin,9000);
+speechSynthesis.speak(u);
+}catch(e){res()}
+});
 }
 
-function classify(alts){
-  const scores = {}; CATS.forEach(c => scores[c.kn]=0);
-  alts.forEach((a, idx) => {
-    const t = normalize(a); if (!t) return;
-    const tokens = t.split(' ');
-    const first = tokens[0] || '';
-    const weight = 1 - idx*0.12;
-    CATS.forEach(c => {
-      let s = 0;
-      c.kw.forEach(k => { if (t.includes(k)) s += 2; if (first.startsWith(k)) s += 2; });
-      c.rom.forEach(r => tokens.forEach((tok, ti) => {
-        if (!/^[a-z]+$/.test(tok) || tok.length < 3) return;
-        let hit = 0;
-        if (tok === r) hit = 2;
-        else if (r.length >= 5 && tok.length >= 4 && lev(tok,r) <= 1) hit = 1.5;
-        if (hit && ti === 0) hit += 2;
-        s += hit;
-      }));
-      scores[c.kn] += s * c.w * weight;
-    });
-  });
-  let best = null, bs = 0;
-  Object.keys(scores).forEach(k => { if (scores[k] > bs) { bs = scores[k]; best = k; } });
-  return { cat: best, score: bs };
+function status(t){$("st").textContent=t}
+
+async function handle(text){
+if(busy)return;busy=true;
+stopRec();
+$("heard").textContent="“"+text+"”";
+var k=classify(text);
+var c=CATS.filter(function(x){return x.k===k})[0];
+drawTabs(k);
+status("ವಿಭಾಗ: "+c.n);
+await speak("ನಿಮ್ಮ ದೂರು "+c.n+" ವಿಭಾಗಕ್ಕೆ ಸಂಬಂಧಿಸಿದೆ ಎಂದು ತಿಳಿದುಕೊಂಡೆ.");
+var id=1000+store.length+1;
+store.push({id:id,cat:k,text:text,time:new Date().toLocaleString("kn-IN")});
+save();drawList();
+status("ದೂರು ದಾಖಲಾಯಿತು ✅ #"+id);
+await speak("ನಿಮ್ಮ ದೂರು ಯಶಸ್ವಿಯಾಗಿ ದಾಖಲಾಗಿದೆ. ದೂರು ಸಂಖ್ಯೆ "+id+". ಧನ್ಯವಾದಗಳು.");
+busy=false;
+setTimeout(function(){drawTabs(null)},2500);
+if(auto)startRec();
 }
 
-/* =========================================================
-   PART 3: LISTENING
-   Chrome mode: live detection - the category is selected as
-   soon as the FIRST WORD (e.g. "neeru") is heard.
-   ========================================================= */
-let countdownTimer = null, stopRecordFn = null, busy = false, rec = null;
-
-function setListenStatus(msg){
-  const el = document.getElementById('listenStatus');
-  if (!msg) { el.style.display='none'; return; }
-  el.style.display='block'; el.textContent = msg;
+function startRec(){
+if(!SR||running||busy)return;
+rec=new SR();rec.lang="kn-IN";rec.continuous=true;rec.interimResults=true;
+rec.onstart=function(){running=true;$("mic").classList.add("live");status("ಕೇಳುತ್ತಿದ್ದೇನೆ… ಮಾತನಾಡಿ")};
+rec.onresult=function(e){
+var interim="";
+for(var i=e.resultIndex;i<e.results.length;i++){
+var r=e.results[i],t=r[0].transcript.trim();
+if(r.isFinal){if(t.length>2){handle(t);return}}else interim+=t;
 }
-function showHeard(alts){
-  const el = document.getElementById('heard');
-  el.style.display = 'block';
-  el.textContent = 'ಕೇಳಿದ್ದು (heard): ' + alts.slice(0,3).join('  |  ');
+if(interim)$("heard").textContent=interim;
+};
+rec.onerror=function(e){
+if(e.error==="no-speech"||e.error==="aborted")return;auto=false;$("heard").textContent="ದೋಷ ಕೋಡ್: "+e.error+(window.top!==window.self?" (ಪುಟ ಬೇರೆ ಆ್ಯಪ್ ಒಳಗೆ ತೆರೆದಿದೆ – Chrome ನಲ್ಲಿ ನೇರವಾಗಿ ತೆರೆಯಿರಿ)":"");status("ಮೈಕ್ ಪ್ರಾರಂಭವಾಗಲಿಲ್ಲ – ಬಟನ್ ಮತ್ತೆ ಒತ್ತಿ")
+};
+rec.onend=function(){running=false;$("mic").classList.remove("live");if(auto&&!busy)setTimeout(startRec,300)};
+try{rec.start()}catch(e){}
 }
-function micUI(on){
-  const b = document.getElementById('micBtn');
-  b.classList.toggle('on', on);
-  b.textContent = on ? '🔴 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ' : '🎤 ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ';
-}
+function stopRec(){running=false;if(rec){rec.onend=null;try{rec.stop()}catch(e){}}$("mic").classList.remove("live")}
 
-function micPressed(){
-  if (stopRecordFn) { stopRecordFn(); return; }
-  if (rec && document.getElementById('micBtn').classList.contains('on')) { try { rec.stop(); } catch(e){} return; }
-  if (busy) return;
-  startVoice();
-}
+$("mic").onclick=function(){
+if(!SR){status("ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇಲ್ಲ – Chrome ಬಳಸಿ");return}
+if(auto){auto=false;stopRec();status("ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಮಾತನಾಡಲು ಒತ್ತಿ")}
+else{auto=true;if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop()});startRec()}).catch(function(err){auto=false;$("heard").textContent="ಮೈಕ್ ದೋಷ: "+err.name+(window.top!==window.self?" (ಪುಟ ಬೇರೆ ಆ್ಯಪ್ ಒಳಗೆ ತೆರೆದಿದೆ – Chrome ನಲ್ಲಿ ನೇರವಾಗಿ ತೆರೆಯಿರಿ)":"");status("ಮೈಕ್ ಲಭ್ಯವಿಲ್ಲ")})}else startRec()}
+};
+$("go").onclick=function(){var t=$("txt").value.trim();if(t){$("txt").value="";handle(t)}};
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=function(){};
 
-async function startVoice(){
-  cancelPending(false);
-  document.getElementById('heard').style.display = 'none';
-  busy = true;
-  try {
-    await speakKannada("ಹೇಳಿ, ನಿಮ್ಮ ಸಮಸ್ಯೆ ಏನು?");
-    if (USE_AZURE) await listenAzure(); else listenBrowser();
-  } finally { busy = false; }
-}
-
-/* ---------- Chrome listening with live first-word detection ---------- */
-function listenBrowser(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("ದಯವಿಟ್ಟು Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ"); return; }
-  rec = new SR();
-  rec.lang = 'kn-IN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-
-  let finalAlts = null, lastText = '', liveCat = null;
-  micUI(true); setListenStatus('🎧 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮೊದಲ ಪದ ಹೇಳಿ');
-
-  rec.onresult = e => {
-    const res = e.results[e.results.length - 1];
-    const alts = [];
-    for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
-    lastText = alts[0];
-    document.getElementById('text').value = lastText;
-
-    // LIVE: select category as soon as the first word is understood
-    const c = classify([lastText]);
-    if (c.cat && c.cat !== liveCat) {
-      liveCat = c.cat; selectedKn = c.cat; highlight(c.cat);
-      setListenStatus('✅ ಗುರುತಿಸಿದೆ: ' + c.cat);
-    }
-    if (res.isFinal) finalAlts = alts;
-  };
-
-  rec.onerror = e => {
-    micUI(false);
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-      setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ (Allow microphone). ಪುಟ https:// ನಲ್ಲಿ ಇರಬೇಕು.');
-      speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.");
-    } else if (e.error === 'no-speech') {
-      setListenStatus('ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ');
-      speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.");
-    } else if (e.error !== 'aborted') {
-      setListenStatus('⚠️ ' + e.error);
-    }
-  };
-
-  rec.onend = () => {
-    micUI(false);
-    const alts = finalAlts || (lastText ? [lastText] : null);
-    if (alts) { setListenStatus(''); handleSpeech(alts); }
-  };
-
-  try { rec.start(); } catch(e) { micUI(false); setListenStatus('⚠️ ಮೈಕ್ ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ'); }
-}
-
-/* ---------- Azure listening (optional) ---------- */
-function downsample(buf, inRate, outRate){
-  if (inRate === outRate) return buf;
-  const ratio = inRate / outRate, n = Math.floor(buf.length / ratio), out = new Float32Array(n);
-  for (let i=0;i<n;i++){
-    const s = Math.floor(i*ratio), e = Math.min(buf.length, Math.floor((i+1)*ratio));
-    let sum=0; for (let k=s;k<e;k++) sum+=buf[k];
-    out[i] = sum / Math.max(1, e-s);
-  }
-  return out;
-}
-function encodeWav(f32, sr){
-  const len = f32.length, buf = new ArrayBuffer(44 + len*2), v = new DataView(buf);
-  const w = (o,s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
-  w(0,'RIFF'); v.setUint32(4,36+len*2,true); w(8,'WAVE'); w(12,'fmt ');
-  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
-  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
-  w(36,'data'); v.setUint32(40,len*2,true);
-  for (let i=0;i<len;i++){ const s=Math.max(-1,Math.min(1,f32[i])); v.setInt16(44+i*2, s<0?s*0x8000:s*0x7FFF, true); }
-  return new Blob([buf], {type:'audio/wav'});
-}
-async function recordAudio(){
-  const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const rate = ctx.sampleRate;
-  const src = ctx.createMediaStreamSource(stream);
-  const proc = ctx.createScriptProcessor(4096,1,1);
-  const chunks = []; let started = false, lastVoice = 0; const t0 = performance.now();
-  return new Promise(resolve => {
-    let done = false;
-    const finish = ok => {
-      if (done) return; done = true; stopRecordFn = null;
-      try { proc.disconnect(); src.disconnect(); } catch(e){}
-      stream.getTracks().forEach(t => t.stop()); ctx.close();
-      if (!ok) { resolve(null); return; }
-      const total = chunks.reduce((a,c)=>a+c.length,0), all = new Float32Array(total); let o=0;
-      chunks.forEach(c => { all.set(c,o); o+=c.length; });
-      resolve({samples: all, rate});
-    };
-    stopRecordFn = () => finish(started);
-    proc.onaudioprocess = e => {
-      const d = e.inputBuffer.getChannelData(0), copy = new Float32Array(d);
-      let sum=0; for (let i=0;i<copy.length;i++) sum += copy[i]*copy[i];
-      const rms = Math.sqrt(sum/copy.length), now = performance.now();
-      if (rms > 0.015) { started = true; lastVoice = now; }
-      chunks.push(copy);
-      if (started && now - lastVoice > 1400) finish(true);
-      else if (!started && now - t0 > 7000) finish(false);
-      else if (now - t0 > 14000) finish(started);
-    };
-    src.connect(proc); proc.connect(ctx.destination);
-  });
-}
-async function listenAzure(){
-  micUI(true); setListenStatus('🎧 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ');
-  let rcd;
-  try { rcd = await recordAudio(); }
-  catch (e) { micUI(false); setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ'); await speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ."); return; }
-  micUI(false);
-  if (!rcd) { setListenStatus('ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ'); await speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ."); return; }
-  setListenStatus('⏳ ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ...');
-  try {
-    const wav = encodeWav(downsample(rcd.samples, rcd.rate, 16000), 16000);
-    const url = 'https://' + AZURE_REGION + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=kn-IN&format=detailed';
-    const r = await fetch(url, { method:'POST',
-      headers: { 'Ocp-Apim-Subscription-Key': AZURE_KEY, 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json' },
-      body: wav });
-    if (!r.ok) throw new Error('STT ' + r.status);
-    const j = await r.json();
-    setListenStatus('');
-    let alts = (j.NBest || []).map(n => n.Display || n.Lexical).filter(Boolean);
-    if (!alts.length && j.DisplayText) alts = [j.DisplayText];
-    if (j.RecognitionStatus !== 'Success' || !alts.length) { await speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ."); return; }
-    await handleSpeech(alts);
-  } catch (e) { setListenStatus('⚠️ Azure ದೋಷ: ' + e.message); }
-}
-
-/* ---------- After we hear: select -> reply in Kannada -> AUTO SUBMIT ---------- */
-async function handleSpeech(alts){
-  document.getElementById('text').value = alts[0];
-  showHeard(alts);
-  const r = classify(alts);
-  if (r.cat) {
-    selectedKn = r.cat; highlight(r.cat);
-    document.getElementById('confirmText').textContent = '✅ ನಿಮ್ಮ ಸಮಸ್ಯೆ: ' + r.cat + ' - ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...';
-    document.getElementById('confirmBox').style.display = 'block';
-    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ, " + r.cat + ", ಎಂದು ಗುರುತಿಸಿದ್ದೇನೆ. ದೂರು ಸಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ.");
-    if (document.getElementById('confirmBox').style.display === 'block') {
-      countdownTimer = setTimeout(() => { document.getElementById('confirmBox').style.display = 'none'; submitComplaint(); }, 1200);
-    }
-  } else {
-    selectedKn = null; highlight(null);
-    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ ಯಾವುದೆಂದು ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ, ಅಥವಾ ಮೇಲಿನ ಆಯ್ಕೆ ಒತ್ತಿ.");
-  }
-}
-
-function cancelPending(speak){
-  if (countdownTimer) { clearTimeout(countdownTimer); countdownTimer = null; }
-  document.getElementById('confirmBox').style.display = 'none';
-  if (speak) speakKannada("ಸರಿ, ರದ್ದು ಮಾಡಿದ್ದೇನೆ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಆಯ್ಕೆ ಮಾಡಿ.");
-}
-
-/* =========================================================
-   PART 4: APP LOGIC
-   ========================================================= */
-function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function highlight(type){
-  document.querySelectorAll('.opt').forEach(o => o.classList.remove('active'));
-  const map = {'ರಸ್ತೆ ಹಳ್ಳ':'opt-road','ಕಸ':'opt-garbage','ಬೀದಿ ದೀಪ':'opt-light','ನೀರು':'opt-water','ಚರಂಡಿ':'opt-drain','ಬೇರೆ ಸಮಸ್ಯೆ':'opt-other'};
-  if (type && map[type]) document.getElementById(map[type]).classList.add('active');
-}
-
-function manualSelect(kn){
-  cancelPending(false); selectedKn = kn; highlight(kn);
-  document.getElementById('text').value = "ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ " + kn + " ಸಮಸ್ಯೆ ಇದೆ.";
-  speakKannada("ನೀವು " + kn + " ಆಯ್ಕೆ ಮಾಡಿದ್ದೀರಿ. ಈಗ ಮಾತನಾಡಿ ಅಥವಾ ದೂರು ಸಲ್ಲಿಸಿ.");
-}
-
-function onTyped(){ cancelPending(false); selectedKn = null; highlight(null); }
-
-function speakText(){
-  const t = document.getElementById('text').value.trim();
-  speakKannada(t ? t : "ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಸಮಸ್ಯೆ ಇದೆ.");
-}
-
-const KN_DIGITS = ['ಸೊನ್ನೆ','ಒಂದು','ಎರಡು','ಮೂರು','ನಾಲ್ಕು','ಐದು','ಆರು','ಏಳು','ಎಂಟು','ಒಂಬತ್ತು'];
-
-function submitComplaint(){
-  cancelPending(false);
-  const txt = document.getElementById('text').value.trim();
-  if (!txt) { speakKannada("ಮೊದಲು ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ಹೇಳಿ."); return; }
-  if (!selectedKn) { const c = classify([txt]); selectedKn = c.cat || 'ಬೇರೆ ಸಮಸ್ಯೆ'; }
-  highlight(selectedKn);
-
-  const num = String(Math.floor(1000 + Math.random()*9000));
-  const id = "RCR" + num;
-  const idSpoken = num.split('').map(d => KN_DIGITS[+d]).join(', ');
-  complaints.unshift({ id, type: selectedKn, text: txt, time: new Date().toLocaleString('en-IN'), status: "ಪುರಸಭೆಗೆ ಹೋಗಿದೆ" });
-  try { localStorage.setItem('civic', JSON.stringify(complaints)); } catch(e) {}
-
-  document.getElementById('result').style.display = 'block';
-  document.getElementById('rText').textContent = txt;
-  document.getElementById('rId').textContent = "ದೂರು ಸಂಖ್ಯೆ: " + id + " | " + selectedKn;
-
-  window._last = "ನಿಮ್ಮ ದೂರನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ದೂರು ಸಂಖ್ಯೆ, ಆರ್ ಸಿ ಆರ್, " + idSpoken +
-    ". ಸಮಸ್ಯೆ, " + selectedKn + ". ಪುರಸಭೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಎರಡು ದಿನಗಳಲ್ಲಿ ಸರಿಪಡಿಸಲಾಗುವುದು. ಧನ್ಯವಾದಗಳು.";
-  setTimeout(() => speakKannada(window._last), 300);
-  render();
-}
-
-function speakResult(){ if (window._last) speakKannada(window._last); }
-
-function render(){
-  const l = document.getElementById('list');
-  if (!complaints.length) return;
-  l.innerHTML = complaints.map(c =>
-    `<div class="item"><b>${esc(c.id)}</b> - ${esc(c.type)}<br>${esc(c.text)}<br><span style="color:#065F46">${esc(c.status)}</span><br><small>${esc(c.time)}</small></div>`
-  ).join('');
-}
+drawTabs(null);drawList();
+if(SR){auto=true;startRec()}else status("Chrome ಬ್ರೌಸರ್ ಬಳಸಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ");
 </script>
 </body>
 </html>
