@@ -1,102 +1,158 @@
 <!DOCTYPE html>
-<html lang="kn">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-    <title>Voice Civic Rakshak - Raichur</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voice Complaint App - Voice Seva</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#FFF8E1;margin:0;padding:20px;text-align:center}
+  h1{font-size:32px;color:#2E7D32}
+  .mic{width:150px;height:150px;border-radius:50%;background:#2E7D32;color:white;font-size:70px;border:none;margin:20px;box-shadow:0 0 0 10px #C8E6C9;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 #A5D6A7}100%{box-shadow:0 0 0 25px transparent}}
+  .box{background:white;padding:20px;border-radius:20px;font-size:24px;min-height:100px;margin:15px 0;border:3px solid #2E7D32}
+  .status{font-size:20px;color:#E65100;font-weight:bold}
+  .card{background:white;padding:15px;border-radius:15px;margin:10px 0;text-align:left;border-left:8px solid #2E7D32}
+  select,button{font-size:20px;padding:12px;border-radius:10px;margin:5px}
+  .big-btn{background:#2E7D32;color:white;border:none;padding:15px 30px;font-size:22px;border-radius:15px}
+</style>
 </head>
-
 <body>
 
-    <div class="top">
-        <h1>🎙️ Voice Civic Rakshak</h1>
-        <p>ರಾಯಚೂರು | ಮಾತನಾಡಿ - ಸ್ವಯಂ ಆಯ್ಕೆ + ಸ್ವಯಂ ಸಲ್ಲಿಕೆ</p>
-    </div>
+<h1>🎙️ Voice Seva</h1>
+<p style="font-size:22px">Voice Complaint App for Farmers & Elders<br>Just Speak. No Reading. No Typing.</p>
 
+<label style="font-size:20px">Choose Language: </label>
+<select id="lang">
+  <option value="en-IN">English</option>
+  <option value="kn-IN" selected>Kannada - ಕನ್ನಡ</option>
+  <option value="hi-IN">Hindi - हिंदी</option>
+  <option value="te-IN">Telugu - తెలుగు</option>
+</select>
+<br><br>
+
+<button class="mic" id="micBtn">🎙️</button>
+<div class="status" id="status">🔴 Tap mic once to start, then only speak</div>
+
+<div class="box" id="heard">Your complaint will appear here...<br>ನಿಮ್ಮ ದೂರು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ...</div>
+<div class="box" id="aiReply" style="border-color:#FF6D00">AI Reply will appear here...</div>
+
+<button class="big-btn" onclick="startListening()">▶️ Start Listening Again</button>
+<button class="big-btn" style="background:#1565C0" onclick="speakIntro()">🔊 Hear Instructions</button>
+
+<h2>📋 My Complaints</h2>
+<div id="list"></div>
+
+<script>
+let complaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+let recognition;
+let isListening = false;
+
+function speak(text, lang){
+  window.speechSynthesis.cancel();
+  let u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || document.getElementById('lang').value;
+  u.rate = 0.9;
+  window.speechSynthesis.speak(u);
+}
+
+function speakIntro(){
+  let lang = document.getElementById('lang').value;
+  if(lang==='kn-IN') speak('ನಮಸ್ಕಾರ, ನಿಮ್ಮ ದೂರನ್ನು ಹೇಳಿ. ನಾನು ಕೇಳುತ್ತಿದ್ದೇನೆ.', 'kn-IN');
+  else if(lang==='hi-IN') speak('Namaskar, apni shikayat boliye. Main sun raha hoon.', 'hi-IN');
+  else speak('Hello, please tell your complaint. I am listening.', 'en-IN');
+}
+
+function showList(){
+  let div = document.getElementById('list');
+  if(complaints.length===0){ div.innerHTML='<p>No complaints yet</p>'; return; }
+  div.innerHTML = complaints.map((c,i)=>`
     <div class="card">
-        <h2>1. ಸಮಸ್ಯೆ ಏನು?</h2>
-        <p>ಮಾತನಾಡಿದರೆ ಸಾಕು - ತಾನಾಗಿಯೇ ಆಯ್ಕೆ ಮತ್ತು ಸಲ್ಲಿಕೆ ಆಗುತ್ತದೆ</p>
+      <b>#${i+1} - ${c.time}</b><br>
+      <span style="font-size:20px">${c.text}</span><br>
+      <span style="color:green">✅ Status: ${c.status}</span><br>
+      <span>📍 ${c.category}</span>
+    </div>`).join('');
+}
 
-        <div class="grid">
-            <div class="opt" id="opt-road"
-                 onclick="manualSelect('ರಸ್ತೆ ಹಳ್ಳ')">
-                🕳️<br>ರಸ್ತೆ ಹಳ್ಳ<br>Road
-            </div>
+function getCategory(text){
+  text = text.toLowerCase();
+  if(text.includes('water') || text.includes('ನೀರು') || text.includes('pani')) return '💧 Water Problem';
+  if(text.includes('road') || text.includes('ರಸ್ತೆ')) return '🛣️ Road Problem';
+  if(text.includes('light') || text.includes('current') || text.includes('ವಿದ್ಯುತ್')) return '💡 Electricity Problem';
+  if(text.includes('money') || text.includes('pension') || text.includes('ಹಣ')) return '💰 Money / Pension';
+  if(text.includes('hospital') || text.includes('health')) return '🏥 Health Problem';
+  return '📝 General Complaint';
+}
 
-            <div class="opt" id="opt-garbage"
-                 onclick="manualSelect('ಕಸ')">
-                🗑️<br>ಕಸ<br>Garbage
-            </div>
+function saveComplaint(text){
+  let category = getCategory(text);
+  let newC = {
+    text: text,
+    category: category,
+    status: 'Registered - Officer will call you',
+    time: new Date().toLocaleString()
+  };
+  complaints.unshift(newC);
+  localStorage.setItem('complaints', JSON.stringify(complaints));
+  showList();
 
-            <div class="opt" id="opt-light"
-                 onclick="manualSelect('ಬೀದಿ ದೀಪ')">
-                💡<br>ಬೀದಿ ದೀಪ<br>Light
-            </div>
+  // AI Reply - speaks back
+  let lang = document.getElementById('lang').value;
+  let reply = '';
+  if(lang==='kn-IN') reply = `ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ದೂರು ನೋಂದಾಯಿಸಲಾಗಿದೆ. ${category}. ಅಧಿಕಾರಿಗಳು ಶೀಘ್ರದಲ್ಲೇ ನಿಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸುತ್ತಾರೆ.`;
+  else if(lang==='hi-IN') reply = `Dhanyavaad. Aapki shikayat darj ho gayi hai. ${category}. Adhikari jald aapko call karenge.`;
+  else reply = `Thank you. Your complaint is registered. Category is ${category}. Officer will call you soon.`;
 
-            <div class="opt" id="opt-water"
-                 onclick="manualSelect('ನೀರು')">
-                💧<br>ನೀರು<br>Water
-            </div>
+  document.getElementById('aiReply').innerText = '🤖 AI: ' + reply;
+  speak(reply, lang);
 
-            <div class="opt" id="opt-drain"
-                 onclick="manualSelect('ಚರಂಡಿ')">
-                🚽<br>ಚರಂಡಿ<br>Drainage
-            </div>
+  // Auto listen again after 4 seconds for next complaint
+  setTimeout(()=>{ if(isListening) startListening(); }, 5000);
+}
 
-            <div class="opt" id="opt-other"
-                 onclick="manualSelect('ಬೇರೆ ಸಮಸ್ಯೆ')">
-                ✍️<br>ಬೇರೆ ಸಮಸ್ಯೆ<br>Other
-            </div>
-        </div>
+function startListening(){
+  if(!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)){
+    alert('Please open in Google Chrome on Android');
+    return;
+  }
+  let SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = document.getElementById('lang').value;
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  isListening = true;
 
-        <textarea id="text"
-          placeholder="ಉದಾ: ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಕಸ ತೆಗೆದಿಲ್ಲ...">
-        </textarea>
+  document.getElementById('status').innerText = '🟢 Listening... Please Speak Now...';
+  speakIntro();
 
-        <div id="voiceStatus" class="voice-status voice-warn">
-            ಧ್ವನಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...
-        </div>
+  recognition.onresult = function(e){
+    let text = e.results[0][0].transcript;
+    document.getElementById('heard').innerText = '🗣️ You said: ' + text;
+    document.getElementById('status').innerText = '✅ Got it! Saving...';
+    saveComplaint(text);
+  };
 
-        <button class="btn mic" onclick="startVoice()">
-            🎤 ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ
-        </button>
+  recognition.onerror = function(){
+    document.getElementById('status').innerText = '⚠️ Could not hear. Trying again...';
+    setTimeout(startListening, 2000);
+  };
 
-        <div class="hint">
-            👆 ಮಾತನಾಡಿದ 1 ಸೆಕೆಂಡ್ ನಂತರ ತಾನಾಗಿಯೇ ಸಲ್ಲಿಕೆ ಆಗುತ್ತದೆ
-        </div>
+  recognition.onend = function(){
+    // Keep listening automatically - NO BUTTON NEEDED
+    if(isListening){
+      document.getElementById('status').innerText = '🟢 Listening again... Speak your complaint';
+      setTimeout(()=>{ try{ recognition.start(); }catch(e){} }, 1000);
+    }
+  };
 
-        <button class="btn listen" onclick="speakText()">
-            🔊 ಕೇಳಿ
-        </button>
+  try{ recognition.start(); }catch(e){}
+}
 
-        <button class="btn submit" onclick="submitComplaint()">
-            ✅ ದೂರು ಸಲ್ಲಿಸಿ
-        </button>
-    </div>
-
-    <div class="result" id="result">
-        <h3>✅ ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ!</h3>
-        <p id="rText" style="margin-top:8px"></p>
-        <span class="badge" id="rId"></span>
-
-        <p>
-            ಪುರಸಭೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. 2 ದಿನದಲ್ಲಿ ಸರಿಪಡಿಸಲಾಗುವುದು.
-        </p>
-
-        <button class="btn listen" onclick="speakResult()">
-            🔊 ಮತ್ತೆ ಕೇಳಿ
-        </button>
-    </div>
-
-    <div class="card">
-        <h2>📋 ನನ್ನ ದೂರುಗಳು</h2>
-        <div id="list">
-            <p>ಇನ್ನೂ ದೂರು ಇಲ್ಲ.</p>
-        </div>
-    </div>
-
-    <p class="small">Pink + Lavender + Mint | ಶುದ್ಧ ಕನ್ನಡ ಧ್ವನಿ</p>
-
+document.getElementById('micBtn').onclick = startListening;
+document.getElementById('lang').onchange = speakIntro;
+showList();
+// Auto start when page opens
+window.onload = ()=>{ setTimeout(startListening, 1500); };
+</script>
 </body>
 </html>
