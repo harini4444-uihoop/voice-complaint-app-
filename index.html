@@ -40,12 +40,12 @@ textarea{width:100%;height:80px;border:2px solid #E9D5FF;border-radius:12px;padd
 
 <div class="top">
 <h1>🎙️ Voice Civic Rakshak</h1>
-<p>ರಾಯಚೂರು | ಮಾತನಾಡಿ - ಸಮಸ್ಯೆ ತಾನಾಗಿಯೇ ಗುರುತಿಸುತ್ತದೆ</p>
+<p>ರಾಯಚೂರು | ಮೊದಲ ಪದ ಹೇಳಿದರೆ ಸಾಕು - ಸಮಸ್ಯೆ ತಾನಾಗಿಯೇ ಆಯ್ಕೆ + ಸಲ್ಲಿಕೆ</p>
 </div>
 
 <div class="card">
 <h2>1. ಸಮಸ್ಯೆ ಏನು?</h2>
-<p>ಮಾತನಾಡಿದರೆ ಸಾಕು - ಸಮಸ್ಯೆಯನ್ನು ಗುರುತಿಸಿ ಸಲ್ಲಿಸಲಾಗುತ್ತದೆ</p>
+<p>"ನೀರು", "ಕಸ", "ರಸ್ತೆ", "ಲೈಟ್", "ಚರಂಡಿ" ಎಂದು ಹೇಳಿ</p>
 <div class="grid">
 <div class="opt" id="opt-road" onclick="manualSelect('ರಸ್ತೆ ಹಳ್ಳ')">🕳️<br>ರಸ್ತೆ ಹಳ್ಳ<br>Road</div>
 <div class="opt" id="opt-garbage" onclick="manualSelect('ಕಸ')">🗑️<br>ಕಸ<br>Garbage</div>
@@ -58,7 +58,7 @@ textarea{width:100%;height:80px;border:2px solid #E9D5FF;border-radius:12px;padd
 <textarea id="text" placeholder="ಉದಾ: ನಮ್ಮ ಬೀದಿಯಲ್ಲಿ ಕಸ ತೆಗೆದಿಲ್ಲ..." oninput="onTyped()"></textarea>
 
 <div id="modeStatus" class="status info"></div>
-<div id="voiceStatus" class="status warn" style="display:none"></div>
+<div id="voiceStatus" class="status info" style="display:none"></div>
 <div id="listenStatus" class="status info" style="display:none"></div>
 <div id="heard"></div>
 
@@ -69,7 +69,8 @@ textarea{width:100%;height:80px;border:2px solid #E9D5FF;border-radius:12px;padd
 <button class="btn cancel" onclick="cancelPending(true)">✋ ರದ್ದು ಮಾಡಿ (ತಪ್ಪಾಗಿದ್ದರೆ)</button>
 </div>
 
-<button class="btn listen" onclick="speakText()">🔊 ಕೇಳಿ</button>
+<button class="btn listen" onclick="testVoice()">🔊 ಧ್ವನಿ ಪರೀಕ್ಷೆ (Test voice)</button>
+<button class="btn listen" onclick="speakText()">🔊 ಬರೆದದ್ದನ್ನು ಕೇಳಿ</button>
 <button class="btn submit" onclick="submitComplaint()">✅ ದೂರು ಸಲ್ಲಿಸಿ</button>
 </div>
 
@@ -85,55 +86,41 @@ textarea{width:100%;height:80px;border:2px solid #E9D5FF;border-radius:12px;padd
 <h2>📋 ನನ್ನ ದೂರುಗಳು</h2>
 <div id="list"><p style="color:#888">ಇನ್ನೂ ದೂರು ಇಲ್ಲ.</p></div>
 </div>
-<p class="small">Version 3 | Azure Kannada AI + Browser fallback</p>
+<p class="small">Version 4 | Auto select + Auto submit + Kannada voice</p>
 
 <script>
 /* =========================================================
-   SETTINGS  ->  PASTE YOUR AZURE SPEECH KEY HERE
-   Get it free: portal.azure.com > Create "Speech" resource
-   > Keys and Endpoint. Copy KEY 1 and the REGION.
-   (Keep the quotes. For testing only: do not share this file
-   publicly with your key inside.)
+   OPTIONAL: Azure Kannada AI (better accuracy)
+   Leave AZURE_KEY empty = works in normal Chrome mode.
    ========================================================= */
-const AZURE_KEY    = "";              // <-- paste key here, e.g. "a1b2c3..."
-const AZURE_REGION = "centralindia";  // <-- your resource region
-const AZURE_VOICE  = "kn-IN-SapnaNeural"; // female. Male: "kn-IN-GaganNeural"
-
+const AZURE_KEY    = "";
+const AZURE_REGION = "centralindia";
+const AZURE_VOICE  = "kn-IN-SapnaNeural";
 const USE_AZURE = AZURE_KEY.trim().length > 10;
 
 let selectedKn = null;
 let complaints = [];
 try { complaints = JSON.parse(localStorage.getItem('civic') || '[]'); } catch(e) {}
 render();
-showMode();
 
-function showMode(){
+(function showMode(){
   const el = document.getElementById('modeStatus');
-  if (!window.isSecureContext) {
-    el.className = 'status warn';
-    el.textContent = '⚠️ ಮೈಕ್ ಕೆಲಸ ಮಾಡಲು ಪುಟ https:// ನಲ್ಲಿ ತೆರೆಯಬೇಕು (ಫೈಲ್ ಆಗಿ ತೆರೆದರೆ ಮೈಕ್ ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ). Open this page over HTTPS (GitHub Pages / Netlify).';
-    return;
+  if (USE_AZURE) { el.className='status ok'; el.textContent='✅ Azure ಕನ್ನಡ AI ಮೋಡ್'; }
+  else { el.className='status info'; el.textContent='Chrome ಮೋಡ್ - ಮೊದಲು "ಧ್ವನಿ ಪರೀಕ್ಷೆ" ಒತ್ತಿ ಧ್ವನಿ ಬರುತ್ತದೆಯೇ ನೋಡಿ'; }
+  if (window.isSecureContext === false) {
+    el.className='status warn';
+    el.textContent='⚠️ ಮೈಕ್ ಕೆಲಸ ಮಾಡಲು ಪುಟವನ್ನು https:// ನಲ್ಲಿ ತೆರೆಯಿರಿ (Netlify / GitHub Pages)';
   }
-  if (USE_AZURE) {
-    el.className = 'status ok';
-    el.textContent = '✅ ನಿಖರ ಮೋಡ್: Azure ಕನ್ನಡ AI (ಆಲಿಸುವಿಕೆ + ಧ್ವನಿ)';
-  } else {
-    el.className = 'status warn';
-    el.textContent = '⚠️ ಬ್ರೌಸರ್ ಮೋಡ್ (ಕಡಿಮೆ ನಿಖರ). ಉತ್ತಮ ನಿಖರತೆಗೆ ಮೇಲೆ AZURE_KEY ಹಾಕಿ.';
-  }
-}
+})();
 
 /* =========================================================
-   SPEAKING (TTS)
-   Azure mode  : real Kannada neural voice
-   Browser mode: device Kannada voice / Google fallback
+   PART 1: SPEAKING KANNADA
+   Order: Azure -> installed Kannada voice -> Google online
+          Kannada voice -> browser kn-IN
    ========================================================= */
 let voices = [], currentAudio = null, speakToken = 0;
 
-function loadVoices(){
-  voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  if (!USE_AZURE) updateVoiceStatus();
-}
+function loadVoices(){ voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
 if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
 
 function getKannadaVoice(){
@@ -145,19 +132,18 @@ function getKannadaVoice(){
   return kn[0];
 }
 
-function updateVoiceStatus(){
+function setVoiceInfo(msg, level){
   const el = document.getElementById('voiceStatus');
   el.style.display = 'block';
-  const v = getKannadaVoice();
-  if (v) { el.className='status ok'; el.textContent='✅ ಕನ್ನಡ ಧ್ವನಿ: ' + v.name; }
-  else { el.className='status warn'; el.textContent='ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ. Settings > Text-to-speech > Google > Install voice data > Kannada'; }
+  el.className = 'status ' + (level || 'info');
+  el.textContent = msg;
 }
 
 function splitText(text){
   const parts = text.replace(/\s+/g,' ').trim().split(/(?<=[.!?।])\s+/);
   const out = [];
   parts.forEach(p => {
-    while (p.length > 170) { let cut = p.lastIndexOf(' ',170); if (cut<50) cut=170; out.push(p.slice(0,cut)); p=p.slice(cut).trim(); }
+    while (p.length > 150) { let cut = p.lastIndexOf(' ',150); if (cut<40) cut=150; out.push(p.slice(0,cut)); p=p.slice(cut).trim(); }
     if (p) out.push(p);
   });
   return out;
@@ -166,38 +152,47 @@ function splitText(text){
 function stopSpeaking(){
   speakToken++;
   if (window.speechSynthesis) speechSynthesis.cancel();
-  if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+  if (currentAudio) { try { currentAudio.pause(); } catch(e){} currentAudio = null; }
 }
 
 function xmlEsc(s){ return s.replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c])); }
 
-function playBlob(blob, token){
-  return new Promise(resolve => {
-    const a = new Audio(URL.createObjectURL(blob));
-    currentAudio = a;
-    a.onended = resolve; a.onerror = resolve;
+function playUrl(url, token){
+  return new Promise((resolve, reject) => {
     if (token !== speakToken) { resolve(); return; }
-    a.play().catch(resolve);
+    let settled = false;
+    const tm = setTimeout(() => done(reject, new Error('timeout')), 15000);
+    function done(fn, arg){ if (settled) return; settled = true; clearTimeout(tm); fn(arg); }
+    const a = new Audio(url);
+    currentAudio = a;
+    a.onended = () => done(resolve);
+    a.onerror = () => done(reject, new Error('audio error'));
+    a.play().catch(e => done(reject, e));
   });
 }
 
-async function speakAzure(text, token){
-  const chunks = splitText(text);
+async function speakAzure(chunks, token){
   for (const c of chunks) {
     if (token !== speakToken) return;
     const ssml = "<speak version='1.0' xml:lang='kn-IN'><voice xml:lang='kn-IN' name='" + AZURE_VOICE +
                  "'><prosody rate='-5%'>" + xmlEsc(c) + "</prosody></voice></speak>";
     const r = await fetch('https://' + AZURE_REGION + '.tts.speech.microsoft.com/cognitiveservices/v1', {
       method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': AZURE_KEY,
-        'Content-Type': 'application/ssml+xml',
-        'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3'
-      },
+      headers: { 'Ocp-Apim-Subscription-Key': AZURE_KEY, 'Content-Type': 'application/ssml+xml', 'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3' },
       body: ssml
     });
-    if (!r.ok) throw new Error('TTS ' + r.status);
-    await playBlob(await r.blob(), token);
+    if (!r.ok) throw new Error('Azure TTS ' + r.status);
+    const blob = await r.blob();
+    await playUrl(URL.createObjectURL(blob), token);
+  }
+}
+
+async function speakGoogle(chunks, token){
+  for (let i = 0; i < chunks.length; i++) {
+    if (token !== speakToken) return;
+    const url = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=kn&q=' + encodeURIComponent(chunks[i]);
+    try { await playUrl(url, token); }
+    catch (e) { if (i === 0) throw e; return; }
   }
 }
 
@@ -206,11 +201,15 @@ function speakDevice(chunks, voice, token){
     let i = 0;
     const next = () => {
       if (token !== speakToken || i >= chunks.length) { resolve(); return; }
-      const u = new SpeechSynthesisUtterance(chunks[i++]);
+      const text = chunks[i++];
+      const u = new SpeechSynthesisUtterance(text);
       if (voice) u.voice = voice;
       u.lang = (voice && voice.lang) || 'kn-IN';
       u.rate = 0.85;
-      u.onend = next; u.onerror = next;
+      let finished = false;
+      const fin = () => { if (finished) return; finished = true; clearTimeout(safety); next(); };
+      const safety = setTimeout(fin, 3000 + text.length * 200);
+      u.onend = fin; u.onerror = fin;
       speechSynthesis.speak(u);
     };
     next();
@@ -220,16 +219,29 @@ function speakDevice(chunks, voice, token){
 async function speakKannada(text){
   stopSpeaking();
   const token = speakToken;
+  const chunks = splitText(text);
+  if (!chunks.length) return;
+
   if (USE_AZURE) {
-    try { await speakAzure(text, token); return; }
-    catch (e) { setListenStatus('⚠️ Azure ಧ್ವನಿ ದೋಷ: ' + e.message + ' (key/region ಪರಿಶೀಲಿಸಿ)'); }
+    try { await speakAzure(chunks, token); setVoiceInfo('🔊 Azure ಕನ್ನಡ ಧ್ವನಿ', 'ok'); return; }
+    catch (e) { setVoiceInfo('⚠️ Azure ದೋಷ: ' + e.message + ' - ಬೇರೆ ಧ್ವನಿ ಬಳಸಲಾಗುತ್ತಿದೆ', 'warn'); }
   }
-  if (window.speechSynthesis) await speakDevice(splitText(text), getKannadaVoice(), token);
+
+  const v = getKannadaVoice();
+  if (v) { setVoiceInfo('🔊 ಫೋನ್ ಕನ್ನಡ ಧ್ವನಿ: ' + v.name, 'ok'); await speakDevice(chunks, v, token); return; }
+
+  try { await speakGoogle(chunks, token); setVoiceInfo('🔊 ಆನ್‌ಲೈನ್ ಕನ್ನಡ ಧ್ವನಿ (Google)', 'ok'); return; }
+  catch (e) {
+    setVoiceInfo('⚠️ ಕನ್ನಡ ಧ್ವನಿ ಸಿಗಲಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ Settings > Text-to-speech > Google > Install voice data > Kannada', 'warn');
+  }
+  if (window.speechSynthesis) await speakDevice(chunks, null, token);
 }
 
+function testVoice(){ speakKannada("ನಮಸ್ಕಾರ. ನಾನು ನಿಮ್ಮ ಪುರಸಭೆ ಸಹಾಯಕ. ನಿಮ್ಮ ಸಮಸ್ಯೆ ಹೇಳಿ."); }
+
 /* =========================================================
-   UNDERSTANDING: pick the problem from what was heard
-   Uses ALL guesses, Kannada + Roman + English, spelling tolerance
+   PART 2: UNDERSTANDING - choose the problem automatically
+   First word gets extra weight. Kannada, Roman and English.
    ========================================================= */
 const CATS = [
   { kn:'ರಸ್ತೆ ಹಳ್ಳ', w:1,
@@ -242,8 +254,8 @@ const CATS = [
     kw:['ಲೈಟ್','ಲೈಟು','ದೀಪ','ಬಲ್ಬ್','ಬಲ್ಬು','ಕಂಬ','ಕತ್ತಲ','ಟ್ಯೂಬ್'],
     rom:['light','lights','bulb','deepa','dipa','deepada','kamba','lamp','dark','kattale'] },
   { kn:'ನೀರು', w:1,
-    kw:['ನೀರು','ನೀರಿನ','ನಲ್ಲಿ','ನಳ','ಕುಡಿಯುವ','ಟ್ಯಾಪ್','ಪೈಪ್','ಟ್ಯಾಂಕ್','ವಾಟರ್'],
-    rom:['neeru','neer','neerina','water','nalli','nala','tap','pipe','tank','supply'] },
+    kw:['ನೀರು','ನೀರಿನ','ನೀರ','ನಲ್ಲಿ','ನಳ','ಕುಡಿಯುವ','ಟ್ಯಾಪ್','ಪೈಪ್','ಟ್ಯಾಂಕ್','ವಾಟರ್'],
+    rom:['neeru','neer','neerina','niru','water','nalli','nala','tap','pipe','tank','supply'] },
   { kn:'ಚರಂಡಿ', w:1.6,
     kw:['ಚರಂಡಿ','ಮೋರಿ','ಗಟಾರ','ಕೊಳಚೆ','ಒಳಚರಂಡಿ','ಡ್ರೈನೇಜ್','ಡ್ರೈನ್','ಸೆಪ್ಟಿಕ್'],
     rom:['charandi','charande','drainage','drain','mori','gatara','gutter','sewage','sewer','kolache'] }
@@ -266,14 +278,18 @@ function classify(alts){
   alts.forEach((a, idx) => {
     const t = normalize(a); if (!t) return;
     const tokens = t.split(' ');
+    const first = tokens[0] || '';
     const weight = 1 - idx*0.12;
     CATS.forEach(c => {
       let s = 0;
-      c.kw.forEach(k => { if (t.includes(k)) s += 2; });
-      c.rom.forEach(r => tokens.forEach(tok => {
+      c.kw.forEach(k => { if (t.includes(k)) s += 2; if (first.startsWith(k)) s += 2; });
+      c.rom.forEach(r => tokens.forEach((tok, ti) => {
         if (!/^[a-z]+$/.test(tok) || tok.length < 3) return;
-        if (tok === r) s += 2;
-        else if (r.length >= 5 && tok.length >= 4 && lev(tok,r) <= 1) s += 1.5;
+        let hit = 0;
+        if (tok === r) hit = 2;
+        else if (r.length >= 5 && tok.length >= 4 && lev(tok,r) <= 1) hit = 1.5;
+        if (hit && ti === 0) hit += 2;
+        s += hit;
       }));
       scores[c.kn] += s * c.w * weight;
     });
@@ -284,9 +300,9 @@ function classify(alts){
 }
 
 /* =========================================================
-   LISTENING
-   Azure mode  : records your voice, sends to Azure Kannada AI
-   Browser mode: Chrome speech recognition (kn-IN)
+   PART 3: LISTENING
+   Chrome mode: live detection - the category is selected as
+   soon as the FIRST WORD (e.g. "neeru") is heard.
    ========================================================= */
 let countdownTimer = null, stopRecordFn = null, busy = false, rec = null;
 
@@ -303,18 +319,19 @@ function showHeard(alts){
 function micUI(on){
   const b = document.getElementById('micBtn');
   b.classList.toggle('on', on);
-  b.textContent = on ? '🔴 ಕೇಳುತ್ತಿದ್ದೇನೆ... (ನಿಲ್ಲಿಸಲು ಒತ್ತಿ)' : '🎤 ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ';
+  b.textContent = on ? '🔴 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ' : '🎤 ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ';
 }
 
 function micPressed(){
-  if (stopRecordFn) { stopRecordFn(); return; }   // tap again = stop recording
+  if (stopRecordFn) { stopRecordFn(); return; }
+  if (rec && document.getElementById('micBtn').classList.contains('on')) { try { rec.stop(); } catch(e){} return; }
   if (busy) return;
   startVoice();
 }
 
 async function startVoice(){
   cancelPending(false);
-  if (!window.isSecureContext) { showMode(); alert('Open this page over HTTPS for microphone to work.'); return; }
+  document.getElementById('heard').style.display = 'none';
   busy = true;
   try {
     await speakKannada("ಹೇಳಿ, ನಿಮ್ಮ ಸಮಸ್ಯೆ ಏನು?");
@@ -322,7 +339,55 @@ async function startVoice(){
   } finally { busy = false; }
 }
 
-/* ---------- Azure listening ---------- */
+/* ---------- Chrome listening with live first-word detection ---------- */
+function listenBrowser(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert("ದಯವಿಟ್ಟು Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ"); return; }
+  rec = new SR();
+  rec.lang = 'kn-IN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+
+  let finalAlts = null, lastText = '', liveCat = null;
+  micUI(true); setListenStatus('🎧 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮೊದಲ ಪದ ಹೇಳಿ');
+
+  rec.onresult = e => {
+    const res = e.results[e.results.length - 1];
+    const alts = [];
+    for (let j = 0; j < res.length; j++) alts.push(res[j].transcript);
+    lastText = alts[0];
+    document.getElementById('text').value = lastText;
+
+    // LIVE: select category as soon as the first word is understood
+    const c = classify([lastText]);
+    if (c.cat && c.cat !== liveCat) {
+      liveCat = c.cat; selectedKn = c.cat; highlight(c.cat);
+      setListenStatus('✅ ಗುರುತಿಸಿದೆ: ' + c.cat);
+    }
+    if (res.isFinal) finalAlts = alts;
+  };
+
+  rec.onerror = e => {
+    micUI(false);
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ (Allow microphone). ಪುಟ https:// ನಲ್ಲಿ ಇರಬೇಕು.');
+      speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ.");
+    } else if (e.error === 'no-speech') {
+      setListenStatus('ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ');
+      speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.");
+    } else if (e.error !== 'aborted') {
+      setListenStatus('⚠️ ' + e.error);
+    }
+  };
+
+  rec.onend = () => {
+    micUI(false);
+    const alts = finalAlts || (lastText ? [lastText] : null);
+    if (alts) { setListenStatus(''); handleSpeech(alts); }
+  };
+
+  try { rec.start(); } catch(e) { micUI(false); setListenStatus('⚠️ ಮೈಕ್ ಪ್ರಾರಂಭಿಸಲಾಗಲಿಲ್ಲ'); }
+}
+
+/* ---------- Azure listening (optional) ---------- */
 function downsample(buf, inRate, outRate){
   if (inRate === outRate) return buf;
   const ratio = inRate / outRate, n = Math.floor(buf.length / ratio), out = new Float32Array(n);
@@ -333,7 +398,6 @@ function downsample(buf, inRate, outRate){
   }
   return out;
 }
-
 function encodeWav(f32, sr){
   const len = f32.length, buf = new ArrayBuffer(44 + len*2), v = new DataView(buf);
   const w = (o,s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
@@ -344,7 +408,6 @@ function encodeWav(f32, sr){
   for (let i=0;i<len;i++){ const s=Math.max(-1,Math.min(1,f32[i])); v.setInt16(44+i*2, s<0?s*0x8000:s*0x7FFF, true); }
   return new Blob([buf], {type:'audio/wav'});
 }
-
 async function recordAudio(){
   const stream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -377,85 +440,46 @@ async function recordAudio(){
     src.connect(proc); proc.connect(ctx.destination);
   });
 }
-
 async function listenAzure(){
   micUI(true); setListenStatus('🎧 ಕೇಳುತ್ತಿದ್ದೇನೆ... ಮಾತನಾಡಿ');
   let rcd;
   try { rcd = await recordAudio(); }
-  catch (e) {
-    micUI(false); setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ (Allow microphone)');
-    await speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ."); return;
-  }
+  catch (e) { micUI(false); setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ'); await speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ."); return; }
   micUI(false);
   if (!rcd) { setListenStatus('ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ'); await speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ."); return; }
-
   setListenStatus('⏳ ಅರ್ಥಮಾಡಿಕೊಳ್ಳುತ್ತಿದ್ದೇನೆ...');
   try {
     const wav = encodeWav(downsample(rcd.samples, rcd.rate, 16000), 16000);
     const url = 'https://' + AZURE_REGION + '.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=kn-IN&format=detailed';
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Ocp-Apim-Subscription-Key': AZURE_KEY,
-        'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000',
-        'Accept': 'application/json'
-      },
-      body: wav
-    });
+    const r = await fetch(url, { method:'POST',
+      headers: { 'Ocp-Apim-Subscription-Key': AZURE_KEY, 'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000', 'Accept': 'application/json' },
+      body: wav });
     if (!r.ok) throw new Error('STT ' + r.status);
     const j = await r.json();
     setListenStatus('');
     let alts = (j.NBest || []).map(n => n.Display || n.Lexical).filter(Boolean);
     if (!alts.length && j.DisplayText) alts = [j.DisplayText];
-    if (j.RecognitionStatus !== 'Success' || !alts.length) {
-      await speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ಪಷ್ಟವಾಗಿ ಮತ್ತೆ ಹೇಳಿ."); return;
-    }
+    if (j.RecognitionStatus !== 'Success' || !alts.length) { await speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ."); return; }
     await handleSpeech(alts);
-  } catch (e) {
-    setListenStatus('⚠️ Azure ದೋಷ: ' + e.message + ' (key/region ಪರಿಶೀಲಿಸಿ)');
-  }
+  } catch (e) { setListenStatus('⚠️ Azure ದೋಷ: ' + e.message); }
 }
 
-/* ---------- Browser listening (fallback) ---------- */
-function listenBrowser(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert("ದಯವಿಟ್ಟು Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ"); return; }
-  rec = new SR();
-  rec.lang = 'kn-IN'; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-  let finalAlts = null;
-  micUI(true); setListenStatus('🎧 ಕೇಳುತ್ತಿದ್ದೇನೆ...');
-  rec.onresult = e => {
-    const res = e.results[e.results.length-1], alts = [];
-    for (let j=0;j<res.length;j++) alts.push(res[j].transcript);
-    document.getElementById('text').value = alts[0];
-    if (res.isFinal) finalAlts = alts;
-  };
-  rec.onerror = e => {
-    micUI(false);
-    if (e.error==='not-allowed' || e.error==='service-not-allowed') { setListenStatus('⚠️ ಮೈಕ್ ಅನುಮತಿ ನೀಡಿ'); speakKannada("ದಯವಿಟ್ಟು ಮೈಕ್ರೋಫೋನ್ ಅನುಮತಿ ನೀಡಿ."); }
-    else if (e.error==='no-speech') { setListenStatus('ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ'); speakKannada("ಕ್ಷಮಿಸಿ, ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ."); }
-    else setListenStatus('⚠️ ' + e.error);
-  };
-  rec.onend = () => { micUI(false); setListenStatus(''); if (finalAlts) handleSpeech(finalAlts); };
-  try { rec.start(); } catch(e) {}
-}
-
-/* ---------- After we hear something ---------- */
+/* ---------- After we hear: select -> reply in Kannada -> AUTO SUBMIT ---------- */
 async function handleSpeech(alts){
   document.getElementById('text').value = alts[0];
   showHeard(alts);
   const r = classify(alts);
   if (r.cat) {
     selectedKn = r.cat; highlight(r.cat);
-    document.getElementById('confirmText').textContent = '✅ ನಿಮ್ಮ ಸಮಸ್ಯೆ: ' + r.cat + ' - 3 ಸೆಕೆಂಡ್ ನಲ್ಲಿ ಸಲ್ಲಿಸಲಾಗುತ್ತದೆ';
+    document.getElementById('confirmText').textContent = '✅ ನಿಮ್ಮ ಸಮಸ್ಯೆ: ' + r.cat + ' - ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...';
     document.getElementById('confirmBox').style.display = 'block';
-    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ, " + r.cat + ", ಎಂದು ಗುರುತಿಸಿದ್ದೇನೆ. ಮೂರು ಸೆಕೆಂಡ್‌ನಲ್ಲಿ ಸಲ್ಲಿಸುತ್ತೇನೆ. ತಪ್ಪಾಗಿದ್ದರೆ, ರದ್ದು ಒತ್ತಿ.");
+    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ, " + r.cat + ", ಎಂದು ಗುರುತಿಸಿದ್ದೇನೆ. ದೂರು ಸಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ.");
     if (document.getElementById('confirmBox').style.display === 'block') {
-      countdownTimer = setTimeout(() => { document.getElementById('confirmBox').style.display='none'; submitComplaint(); }, 3000);
+      countdownTimer = setTimeout(() => { document.getElementById('confirmBox').style.display = 'none'; submitComplaint(); }, 1200);
     }
   } else {
     selectedKn = null; highlight(null);
-    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ ಯಾವುದೆಂದು ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮೇಲಿನ ಆಯ್ಕೆಗಳಲ್ಲಿ ಒಂದನ್ನು ಒತ್ತಿ, ಅಥವಾ ಮತ್ತೆ ಹೇಳಿ.");
+    await speakKannada("ನಿಮ್ಮ ಸಮಸ್ಯೆ ಯಾವುದೆಂದು ತಿಳಿಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ, ಅಥವಾ ಮೇಲಿನ ಆಯ್ಕೆ ಒತ್ತಿ.");
   }
 }
 
@@ -466,7 +490,7 @@ function cancelPending(speak){
 }
 
 /* =========================================================
-   APP LOGIC
+   PART 4: APP LOGIC
    ========================================================= */
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -510,7 +534,7 @@ function submitComplaint(){
 
   window._last = "ನಿಮ್ಮ ದೂರನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ದೂರು ಸಂಖ್ಯೆ, ಆರ್ ಸಿ ಆರ್, " + idSpoken +
     ". ಸಮಸ್ಯೆ, " + selectedKn + ". ಪುರಸಭೆಗೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಎರಡು ದಿನಗಳಲ್ಲಿ ಸರಿಪಡಿಸಲಾಗುವುದು. ಧನ್ಯವಾದಗಳು.";
-  setTimeout(() => speakKannada(window._last), 400);
+  setTimeout(() => speakKannada(window._last), 300);
   render();
 }
 
